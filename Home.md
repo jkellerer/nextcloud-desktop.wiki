@@ -29,6 +29,7 @@ echo "- Test with:"
 echo "  ctest --output-on-failure --timeout 120 --stop-on-failure bin/"
 EOM
 
-chmod +x configure.sh \
-&& ./configure.sh
+chmod +x configure.sh
+./configure.sh
+make
 ```
