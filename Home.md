@@ -1,5 +1,7 @@
 Building (MacOS)
 
+(Hint: Build of "kf5archive" fails if "qt" is in the PATH)
+
 ```shell
 brew install openssl@1.1 qt@5 inkscape
 
