@@ -10,7 +10,7 @@ cat > configure.sh <<- EOM
 #!/bin/sh
 export OPENSSL_ROOT_DIR="$(brew --prefix openssl@1.1)"
 export Qt5_DIR="$(brew --prefix qt@5)"
-export PATH="$PATH:$Qt5_DIR/bin"
+export PATH="\$PATH:\$Qt5_DIR/bin"
 export QT_MAJOR_VERSION=5
 
 echo "OPENSSL_ROOT_DIR=\$OPENSSL_ROOT_DIR"
