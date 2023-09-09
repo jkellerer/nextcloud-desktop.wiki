@@ -1,22 +1,49 @@
 Building (MacOS)
 
 ```shell
-brew install openssl@1.1 qt@5 qtkeychain
+brew install openssl@1.1 qt@5 inkscape
 
 mkdir build
 cd build
 
 cat > configure.sh <<- EOM
 #!/bin/sh
-export OPENSSL_ROOT_DIR="\$(brew --prefix openssl@1.1)"
-export Qt5_DIR="\$(brew --prefix qt@5)"
+export OPENSSL_ROOT_DIR="$(brew --prefix openssl@1.1)"
+export Qt5_DIR="$(brew --prefix qt@5)"
+export PATH="$PATH:$Qt5_DIR/bin"
+export QT_MAJOR_VERSION=5
 
-echo "OPENSSL_ROOT_DIR=\$OPENSSL_ROOT_DIR"
-echo "Qt5_DIR=\$Qt5_DIR"
+echo "OPENSSL_ROOT_DIR=$OPENSSL_ROOT_DIR"
+echo "Qt5_DIR=$Qt5_DIR"
 
-cmake .. -DCMAKE_INSTALL_PREFIX=~/nextcloud-desktop-client \
-         -DCMAKE_BUILD_TYPE=Debug \
-         -DBUILD_TESTING=1 \
+# qt5keyhcain
+KEYCHAIN_SRC="./qtkeychain"
+if [[ ! -d $KEYCHAIN_SRC ]] ; then
+    git clone https://github.com/frankosterfeld/qtkeychain.git "$KEYCHAIN_SRC" || exit 1
+fi
+if [[ ! -e ~/nextcloud-desktop-client/lib/libqt5keychain.dylib ]] ; then
+    ( cd $KEYCHAIN_SRC \\
+      && cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX=~/nextcloud-desktop-client \\
+      && make \\
+      && make install ) || exit 1
+fi
+
+# kf5archive
+KF5ARCHIVE_SRC="./kf5archive"
+if [[ ! -d $KF5ARCHIVE_SRC ]] ; then
+    git clone --branch kf5 https://invent.kde.org/frameworks/karchive.git "$KF5ARCHIVE_SRC" || exit 1    
+fi
+if [[ ! -e ~/nextcloud-desktop-client/lib/libkf5archive.dylib ]] ; then
+    ( cd $KF5ARCHIVE_SRC \\
+      && git checkout v5.109.0 \\
+      && cmake -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=0 -DCMAKE_INSTALL_PREFIX=~/nextcloud-desktop-client \\
+      && make \\
+      && make install ) || exit 1
+fi
+
+cmake .. -DCMAKE_INSTALL_PREFIX=~/nextcloud-desktop-client \\
+         -DCMAKE_BUILD_TYPE=Debug \\
+         -DBUILD_TESTING=1 \\
          -DECM_ENABLE_SANITIZERS=address
 
 echo "- Make with:"
