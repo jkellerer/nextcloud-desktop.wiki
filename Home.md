@@ -8,8 +8,8 @@ cd build
 
 cat > configure.sh <<- EOM
 #!/bin/sh
-export OPENSSL_ROOT_DIR="\$(sh -c "echo /usr/local/Cellar/openssl@1.1/* | tr ' ' '\n' | tail -n1")"
-export Qt5_DIR="\$(sh -c "echo /usr/local/Cellar/qt@5/* | tr ' ' '\n' | tail -n1")"
+export OPENSSL_ROOT_DIR="\$(brew --prefix openssl@1.1)"
+export Qt5_DIR="\$(brew --prefix qt@5)"
 
 echo "OPENSSL_ROOT_DIR=\$OPENSSL_ROOT_DIR"
 echo "Qt5_DIR=\$Qt5_DIR"
