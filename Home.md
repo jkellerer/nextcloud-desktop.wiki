@@ -1,4 +1,4 @@
-Building (MacOS)
+## Building: MacOS
 
 Hint: Build fails if `qt` (v6 or newer) is in the PATH
 
@@ -62,4 +62,36 @@ EOM
 chmod +x configure.sh
 ./configure.sh
 make
+```
+
+## Building: Windows
+
+Prerequisites: Visual Studio 2019, `cmake`, `python3` & `git`. Use VC2019 x64 console for building, ensure all tools are in the `PATH`.
+
+```bat
+REM Init
+mkdir C:\build
+cd C:\build
+git clone https://github.com/nextcloud/desktop.git nextcloud-desktop
+git clone -q --depth=1 https://invent.kde.org/packaging/craftmaster.git
+
+copy nextcloud-desktop\craftmaster.ini craftmaster\
+cd C:\build\craftmaster
+echo python CraftMaster.py --config craftmaster.ini --target windows-msvc2019_64-cl -c %* > craft.bat
+
+REM Adjust the python path in the config (can both point to python3)
+notepad craftmaster.ini
+
+craft --add-blueprint-repository [git]https://github.com/nextcloud/desktop-client-blueprints.git
+craft craft
+craft --install-deps nextcloud-client
+
+REM Compile
+cd C:\build\craftmaster
+craft --src-dir C:\build\nextcloud-desktop nextcloud-client
+
+REM Run tests
+set PATH=%PATH%;C:\build\windows-msvc2019_64-cl\bin
+cd C:\build\windows-msvc2019_64-cl\build\nextcloud-client\work\build
+ctest --output-on-failure --timeout 300
 ```
